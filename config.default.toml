@@ -1,0 +1,160 @@
+# EA WRC Trigger Haptics 默认配置文件（支持运行中热重载）
+
+[output]
+# 输出模式：
+# - "disabled": 不介入模式（释放手柄振动，后台引擎完全休眠）
+# - "trigger_overlay": 无侵入纯扳机叠加模式（默认，保留游戏原生握把震动，low/high 保持 0.0）
+# - "full_takeover": 全四马达接管模式（地平线式双握把三路面 + 离散石块/碰撞冲击）
+mode = "trigger_overlay"
+# 手柄断线后自动重连扫描间隔（毫秒）
+reconnect_interval_ms = 1000
+
+[engine]
+# 触觉物理状态机固定步长频率（Hz）
+tick_hz = 200
+# 总增益倍率
+master_gain = 1.0
+# 低于此车速（m/s）门控归零，防止停车怠速嗡嗡震
+min_speed_mps = 2.0
+# 遥测断流 Watchdog 超时（毫秒）
+watchdog_timeout_ms = 300.0
+# Watchdog 触发后的平滑归零时间（毫秒）
+watchdog_release_ms = 40.0
+# 升挡顿挫脉冲时长（毫秒）
+shift_pulse_ms = 40.0
+# 地平线式红线区起震阈值（rpm / max_rpm）
+redline_rpm_ratio = 0.85
+# 红线区 RT 扳机脉冲增益（>=92% 时叠加轻微右握把伴震）
+engine_rev_gain = 0.58
+# 全四马达模式下左握把（离散路肩/石块/深坑瞬态 + 碰撞冲击）增益
+grip_low_gain = 0.85
+# 全四马达模式下右握把（地平线式持续路面底纹/过弯侧滑/红线轻伴震）增益
+grip_high_gain = 0.85
+# 小碰撞 / 擦墙 / 撞停硬冲击增益（旁路平滑器，直达握把）
+impact_gain = 1.0
+# 碰撞检测 G 力突变阈值（g），滤除正常砂石/雪地起伏误报
+impact_threshold_g = 0.62
+# 路边障碍物碾压反馈增益（轮胎堆、高路肩、土坡/雪墙等单侧抬升或底盘扭曲）
+roadside_obstacle_gain = 1.0
+# 蹭墙/贴墙刮擦反馈增益（左握把大转子低振度高频刮擦；设为 0.0 可关闭）
+wall_scrape_gain = 1.0
+# 当遥测未提供路面类型时的默认预设（"asphalt" | "gravel" | "snow"）
+default_surface = "gravel"
+
+[logging]
+# 是否默认开启文件日志（也可在界面底部勾选“开启日志”实时开关）
+enabled = false
+# 日志文件路径（相对路径默认输出到程序所在目录）
+path = "haptics.log"
+
+[ea_wrc]
+# EA Sports WRC UDP 遥测监听地址
+bind_addr = "127.0.0.1:20789"
+
+[presets.asphalt]
+brake_pedal_deadzone = 0.05
+brake_slip_deadzone = 0.16
+brake_slip_max = 0.58
+brake_gamma = 0.82
+abs_freq_hz = 18.0
+abs_pulse_depth = 0.80
+abs_active_floor = 0.45
+lt_gain = 1.00
+throttle_pedal_deadzone = 0.06
+drive_slip_deadzone = 0.10
+drive_slip_max = 0.23
+drive_gamma = 0.90
+grit_freq_hz = 22.0
+grit_pulse_depth = 0.50
+shift_pulse_gain = 0.45
+rt_gain = 0.95
+attack_ms = 10.0
+release_ms = 35.0
+road_base_gain = 0.135
+road_grain_gain = 0.035
+road_grain_spacing_m = 0.45
+road_grain_min_hz = 28.0
+road_grain_max_hz = 60.0
+road_grain_sharpness = 0.05
+road_susp_gain = 0.18
+road_bump_threshold = 0.28
+road_bump_gain = 0.24
+
+[presets.gravel]
+brake_pedal_deadzone = 0.05
+brake_slip_deadzone = 0.17
+brake_slip_max = 0.62
+brake_gamma = 0.82
+abs_freq_hz = 17.0
+abs_pulse_depth = 0.78
+abs_active_floor = 0.42
+lt_gain = 0.94
+throttle_pedal_deadzone = 0.06
+drive_slip_deadzone = 0.13
+drive_slip_max = 0.29
+drive_gamma = 0.88
+grit_freq_hz = 24.0
+grit_pulse_depth = 0.68
+shift_pulse_gain = 0.45
+rt_gain = 0.92
+attack_ms = 12.0
+release_ms = 40.0
+road_base_gain = 0.085
+road_grain_gain = 0.34
+road_grain_spacing_m = 1.35
+road_grain_min_hz = 11.0
+road_grain_max_hz = 26.0
+road_grain_sharpness = 0.95
+road_susp_gain = 0.34
+road_bump_threshold = 0.42
+road_bump_gain = 0.28
+
+[presets.snow]
+brake_pedal_deadzone = 0.05
+brake_slip_deadzone = 0.21
+brake_slip_max = 0.64
+brake_gamma = 0.88
+abs_freq_hz = 16.0
+abs_pulse_depth = 0.74
+abs_active_floor = 0.38
+lt_gain = 0.92
+throttle_pedal_deadzone = 0.06
+drive_slip_deadzone = 0.14
+drive_slip_max = 0.32
+drive_gamma = 0.90
+grit_freq_hz = 20.0
+grit_pulse_depth = 0.52
+shift_pulse_gain = 0.40
+rt_gain = 0.88
+attack_ms = 14.0
+release_ms = 45.0
+road_base_gain = 0.105
+road_grain_gain = 0.060
+road_grain_spacing_m = 0.65
+road_grain_min_hz = 22.0
+road_grain_max_hz = 44.0
+road_grain_sharpness = 0.08
+road_susp_gain = 0.07
+road_bump_threshold = 0.60
+road_bump_gain = 0.20
+
+[profiles.trigger_overlay]
+master_gain = 1.0
+lt_scale = 1.0
+rt_scale = 1.0
+engine_rev_gain = 0.58
+redline_rpm_ratio = 0.85
+shift_pulse_scale = 1.0
+trigger_impact_gain = 1.0
+
+[profiles.full_takeover]
+master_gain = 1.0
+lt_scale = 1.0
+rt_scale = 1.0
+grip_low_gain = 0.85
+grip_high_gain = 0.85
+road_texture_scale = 1.0
+engine_rev_gain = 0.58
+impact_gain = 1.0
+roadside_obstacle_gain = 1.0
+wall_scrape_gain = 1.0

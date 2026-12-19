@@ -1,0 +1,48 @@
+{
+	"schema": 2,
+	"udp":
+	{
+		"packets": [
+			{
+				"structure": "sim_trigger_haptics",
+				"packet": "session_start",
+				"ip": "127.0.0.1",
+				"port": 20789,
+				"frequencyHz": 0,
+				"bEnabled": true
+			},
+			{
+				"structure": "sim_trigger_haptics",
+				"packet": "session_update",
+				"ip": "127.0.0.1",
+				"port": 20789,
+				"frequencyHz": -1,
+				"bEnabled": true
+			},
+			{
+				"structure": "sim_trigger_haptics",
+				"packet": "session_pause",
+				"ip": "127.0.0.1",
+				"port": 20789,
+				"frequencyHz": 0,
+				"bEnabled": true
+			},
+			{
+				"structure": "sim_trigger_haptics",
+				"packet": "session_resume",
+				"ip": "127.0.0.1",
+				"port": 20789,
+				"frequencyHz": 0,
+				"bEnabled": true
+			},
+			{
+				"structure": "sim_trigger_haptics",
+				"packet": "session_end",
+				"ip": "127.0.0.1",
+				"port": 20789,
+				"frequencyHz": 0,
+				"bEnabled": true
+			}
+		]
+	}
+}
