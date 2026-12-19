@@ -79,11 +79,11 @@ target\release\EAWRC_trigger_haptics.exe
 
 ---
 
-## 5. GitHub Actions 自动编译
+## 5. GitHub Actions 自动编译与 Release 发布
 
-仓库已内置 [`.github/workflows/build.yml`](.github/workflows/build.yml)：
-- 推送到 `main` / `master` 或创建 `v*` 标签、发起 Pull Request 或手动触发 `workflow_dispatch` 时，会自动在 `windows-latest` 上运行 `cargo test --locked` 与 `cargo build --release --locked`。
-- 编译完成后可在 Actions 页面下载 `EAWRC_Trigger_Haptics-windows-x64` 构建产物（内含 `EAWRC_trigger_haptics.exe`、`config.toml` 与 `ea_wrc_telemetry/`）。
+仓库已内置 [`.github/workflows/build.yml`](.github/workflows/build.yml)（已升级至 Node 24 原生 `checkout@v6` / `upload-artifact@v6`）：
+- 推送到 `main` / `master`、发起 Pull Request 或手动触发 `workflow_dispatch` 时，会自动在 `windows-latest` 上运行 `cargo test --locked` 与 `cargo build --release --locked`，并将 `release_pkg/` 上传为 Actions Artifact（`EAWRC_Trigger_Haptics-windows-x64`）。
+- 推送 **`v*` 版本标签**（例如 `v1.0.0`）时，除上传 Artifact 外，还会**自动创建/更新仓库首页公开的 GitHub Release**，同时附带单独的 `EAWRC_trigger_haptics.exe` 与完整压缩包 `EAWRC_Trigger_Haptics-<tag>-windows-x64.zip`。
 
 ---
 
