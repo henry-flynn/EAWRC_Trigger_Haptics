@@ -1,4 +1,4 @@
-# EAWRC_Trigger_Haptics
+# EA WRC Trigger Haptics
 
 专为 **EA Sports WRC（PC 版）** 打造的轻量级进程外 **Xbox 脉冲扳机（Impulse Triggers）与四马达触觉引擎**（`v1.0.0`）。
 
