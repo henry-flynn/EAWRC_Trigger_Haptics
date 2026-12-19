@@ -2,7 +2,7 @@
 
 专为 **EA Sports WRC（PC 版）** 打造的轻量级进程外 **Xbox 脉冲扳机（Impulse Triggers）与四马达触觉引擎**（`v1.0.0`）。
 
-由于 EA Sports WRC 启用了内核级反作弊（EAAC），无法使用 DLL 注入或 XInput Hook。本项目采用 **纯 UDP 遥测 + Windows 原生 `GameInput.dll`（COM v0）** 路线，零注入、不读取/不修改任何游戏进程内存，让原装及第三方授权 Xbox GIP 手柄（如飞智黑武士系列等）获得独立脉冲扳机与接近《极限竞速：地平线》的细腻四马达触觉反馈。
+由于 EA Sports WRC 启用了内核级反作弊（EAAC），无法使用 DLL 注入或 XInput Hook。本项目采用 **纯 UDP 遥测 + Windows 原生 `GameInput.dll`（COM v0）** 路线，零注入、不读取/不修改任何游戏进程内存，让原装 Xbox One 以上及第三方微软授权 Xbox GIP 手柄（如飞智黑武士 5S 系列等）获得独立脉冲扳机与接近《极限竞速：地平线》的四马达触觉反馈。
 
 ---
 
