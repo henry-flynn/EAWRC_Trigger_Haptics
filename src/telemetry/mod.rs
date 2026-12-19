@@ -1,4 +1,5 @@
 pub mod ea_wrc;
+pub mod ea_wrc_setup;
 pub mod synthetic;
 pub mod trcap;
 

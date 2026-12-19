@@ -4,6 +4,7 @@ use eawrc_trigger_haptics::config::{
     FullTakeoverProfile, HapticsConfig, OutputMode, TriggerOverlayProfile,
 };
 use eawrc_trigger_haptics::runtime::{resolve_log_path, RuntimeController, RuntimeSnapshot};
+use eawrc_trigger_haptics::telemetry::ea_wrc_setup::install_wrc_telemetry;
 use eawrc_trigger_haptics::telemetry::SurfaceType;
 use std::mem::{size_of, zeroed};
 use std::path::PathBuf;
@@ -39,7 +40,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     DispatchMessageW, FindWindowW, GA_ROOT, GWLP_USERDATA, GetAncestor,
     GetClientRect, GetCursorPos, GetDlgCtrlID, GetMessageW, GetSystemMetrics, GetWindowLongPtrW,
     HICON, HMENU, IDC_ARROW, IDI_APPLICATION, IMAGE_ICON, KillTimer, LR_DEFAULTCOLOR, LR_SHARED,
-    LoadCursorW, LoadIconW, LoadImageW, MF_CHECKED, MF_SEPARATOR, MF_STRING, MSG, PostMessageW,
+    LoadCursorW, LoadIconW, LoadImageW, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MF_CHECKED,
+    MF_SEPARATOR, MF_STRING, MSG, MessageBoxW, PostMessageW,
     PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SC_MINIMIZE, SM_CXICON,
     SM_CXSCREEN, SM_CXSMICON, SM_CYICON, SM_CYSCREEN, SM_CYSMICON, SW_HIDE, SW_RESTORE, SW_SHOW,
     SWP_HIDEWINDOW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SendMessageW, SetForegroundWindow,
@@ -86,6 +88,7 @@ const IDC_BTN_SAVE: i32 = 110;
 const IDC_BTN_RESET: i32 = 111;
 const IDC_BTN_TRAY: i32 = 112;
 const IDC_CHK_LOG: i32 = 113;
+const IDC_BTN_SETUP_WRC: i32 = 114;
 
 // Overlay profile sliders (200..=206)
 const IDC_OV_MASTER: i32 = 200;
@@ -1154,9 +1157,12 @@ unsafe fn init_ui(state: &mut AppState, hinstance: HINSTANCE) {
 
     // Bottom buttons row
     let btn_h = s(30);
-    let btn_save_w = s(86);
-    let btn_reset_w = s(86);
-    let btn_tray_w = s(106);
+    let btn_save_w = s(76);
+    let btn_reset_w = s(76);
+    let btn_wrc_w = s(106);
+    let btn_tray_w = s(104);
+    let btn_tray_x = pw - btn_tray_w;
+    let btn_wrc_x = btn_tray_x - s(8) - btn_wrc_w;
     make_control(
         "BUTTON",
         "保存配置",
@@ -1174,7 +1180,7 @@ unsafe fn init_ui(state: &mut AppState, hinstance: HINSTANCE) {
         "BUTTON",
         "恢复默认",
         BS_PUSHBUTTON | WS_TABSTOP,
-        s(94),
+        s(84),
         cy,
         btn_reset_w,
         btn_h,
@@ -1187,9 +1193,9 @@ unsafe fn init_ui(state: &mut AppState, hinstance: HINSTANCE) {
         "BUTTON",
         "开启日志",
         BS_AUTOCHECKBOX as u32 | WS_TABSTOP,
-        s(192),
+        s(170),
         cy + s(4),
-        s(96),
+        s(84),
         s(22),
         state.tab0_panel,
         IDC_CHK_LOG,
@@ -1208,9 +1214,22 @@ unsafe fn init_ui(state: &mut AppState, hinstance: HINSTANCE) {
     );
     make_control(
         "BUTTON",
+        "配置游戏遥测",
+        BS_PUSHBUTTON | WS_TABSTOP,
+        btn_wrc_x,
+        cy,
+        btn_wrc_w,
+        btn_h,
+        state.tab0_panel,
+        IDC_BTN_SETUP_WRC,
+        hinstance,
+        state.fonts.normal,
+    );
+    make_control(
+        "BUTTON",
         "最小化到托盘",
         BS_PUSHBUTTON | WS_TABSTOP,
-        pw - btn_tray_w,
+        btn_tray_x,
         cy,
         btn_tray_w,
         btn_h,
@@ -1457,6 +1476,48 @@ unsafe extern "system" fn main_wnd_proc(
                                 show_footer_notice(state, &format!("已开启日志：{log_str}"));
                             } else {
                                 show_footer_notice(state, "已关闭日志输出。");
+                            }
+                            return 0;
+                        }
+                        IDC_BTN_SETUP_WRC => {
+                            match install_wrc_telemetry(&state.config.ea_wrc.bind_addr) {
+                                Ok(outcome) => {
+                                    let mut msg = format!(
+                                        "EA Sports WRC 遥测配置已写入：\r\n{}\r\n\r\n• 已更新 udp\\sim_trigger_haptics.json\r\n• 已写入监听地址 {}",
+                                        outcome.telemetry_dir.display(),
+                                        state.config.ea_wrc.bind_addr
+                                    );
+                                    if outcome.merged_existing {
+                                        msg.push_str("\r\n• 已无损合并现有 config.json，保留其他第三方遥测配置");
+                                    }
+                                    if outcome.backup_created {
+                                        msg.push_str("\r\n• 已创建原始备份 config.backup.json");
+                                    }
+                                    msg.push_str("\r\n\r\n提示：EA Sports WRC 仅在启动时读取配置，请重启游戏使遥测生效。");
+                                    let msg_w = to_wide(&msg);
+                                    let title_w = to_wide("配置游戏遥测");
+                                    MessageBoxW(
+                                        state.hwnd,
+                                        msg_w.as_ptr(),
+                                        title_w.as_ptr(),
+                                        MB_OK | MB_ICONINFORMATION,
+                                    );
+                                    show_footer_notice(
+                                        state,
+                                        "已完成 EA WRC 遥测配置，请重启游戏生效。",
+                                    );
+                                }
+                                Err(err) => {
+                                    let msg_w = to_wide(&format!("自动配置游戏遥测失败：\r\n{err}"));
+                                    let title_w = to_wide("配置游戏遥测失败");
+                                    MessageBoxW(
+                                        state.hwnd,
+                                        msg_w.as_ptr(),
+                                        title_w.as_ptr(),
+                                        MB_OK | MB_ICONERROR,
+                                    );
+                                    show_footer_notice(state, "配置游戏遥测失败，请检查权限或路径。");
+                                }
                             }
                             return 0;
                         }

@@ -22,7 +22,16 @@
 
 ## 快速使用
 
-### 1. 部署 EA Sports WRC 官方遥测配置
+### 1. 配置 EA Sports WRC 官方遥测
+> **首次提示**：如果电脑上刚安装完 EA Sports WRC、从未启动过，请先启动一次游戏进入主界面后退出，让游戏自动初始化遥测目录。
+
+#### 方式一（推荐）：软件内一键配置
+1. 直接双击运行 **`EAWRC_trigger_haptics.exe`**；
+2. 点击主界面底部的 **「配置游戏遥测」** 按钮（位于「最小化到托盘」左侧）；
+3. 程序会自动定位系统真实的「文档」目录（兼容 OneDrive 重定向），写入 `udp\sim_trigger_haptics.json`，并在首次修改前自动备份 `config.backup.json` 后**无损合并** `config.json`（保留 SimHub 等其他遥测工具的配置）；
+4. **重启 EA Sports WRC** 即可生效（游戏仅在启动时读取一次 `config.json`）。
+
+#### 方式二：手动部署
 将本仓库 `ea_wrc_telemetry/` 目录下的文件复制到：
 ```text
 %USERPROFILE%\Documents\My Games\WRC\telemetry\
@@ -30,7 +39,9 @@
 - `ea_wrc_telemetry/udp/sim_trigger_haptics.json` → `...\WRC\telemetry\udp\sim_trigger_haptics.json`
 - `ea_wrc_telemetry/config.json` → `...\WRC\telemetry\config.json`（如已有其他遥测工具，可只将 `sim_trigger_haptics` 的 5 条 `udp.packets` 项合并到现有 `config.json` 中）
 
-### 2. 运行程序
+> 如重启游戏后仍无遥测数据，可查看 `Documents\My Games\WRC\telemetry\log.txt` 排查游戏侧遥测错误。
+
+### 2. 运行与模式选择
 直接双击 **`EAWRC_trigger_haptics.exe`**（单文件独立运行，无需任何其他附带程序）：
 - **选择「仅限扳机反馈 + 游戏原生振动」**：保持 EA WRC 游戏内原生振动开启。
 - **选择「全面接管振动模式」**：**必须在游戏设置中关闭原生振动（`Vibration and Feedback = Off`）**，避免双重振动叠加。
